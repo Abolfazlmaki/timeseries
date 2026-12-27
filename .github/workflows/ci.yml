@@ -1,0 +1,33 @@
+name: PR Quality & Test Checks
+
+on:
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  backend-quality-and-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install ruff
+
+      - name: Lint Python code (Clean Code Check)
+        run: ruff check backend tests
+
+      - name: Run Unit Tests (pytest)
+        run: |
+          pytest -v || [ $? -eq 5 ]
+          # Note: Exit code 5 means no tests collected yet during early M1 setup.
+          # Once tests are implemented in M2, replace the line above with: pytest -v
